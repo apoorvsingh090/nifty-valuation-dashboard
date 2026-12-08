@@ -14,3 +14,16 @@ jobs:
           python-version: '3.11'
       - name: Byte-compile all Python sources
         run: python -m compileall -q .
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+      # analysis.py needs only numpy/pandas — no Streamlit/plotly/network.
+      - name: Install test deps
+        run: pip install "pandas>=2,<4" "numpy>=1.26,<3" "pytest>=8,<10"
+      - name: Run tests
+        run: python -m pytest -q

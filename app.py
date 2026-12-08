@@ -88,6 +88,13 @@ st.dataframe(ov.style.apply(_hl, axis=1), use_container_width=True, hide_index=T
 st.caption("Signal = current PE percentile within own consolidated era (≤10th Cheap, 10-30 Fair-cheap, 30-70 Fair, 70-90 Rich, >90 Extreme). "
            "Indices are never ranked against each other. "
            f"Data vintage: newest monthly reading {vintage.strftime('%b %Y') if vintage is not None else '—'}.")
+st.download_button(
+    "⬇ Download overview as CSV",
+    data=ov.to_csv(index=False).encode(),
+    file_name="nse-valuation-overview.csv",
+    mime="text/csv",
+    help="Current PE/PB readings, era percentiles and sizing verdicts for all indices.",
+)
 
 # ---------- detail ----------
 st.divider()
