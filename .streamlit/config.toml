@@ -4,4 +4,9 @@ enableCORS = false
 [browser]
 gatherUsageStats = false
 [theme]
-base = "light"
+base = "dark"
+primaryColor = "#bb9af7"
+backgroundColor = "#05070d"
+secondaryBackgroundColor = "#0d111d"
+textColor = "#e8ecf5"
+font = "sans serif"

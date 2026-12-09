@@ -7,9 +7,11 @@ from plotly.subplots import make_subplots
 from registry import INDICES, local_parquet_dir
 from data_loader import load_all_pe, monthly_price_for
 from analysis import verdict_for_index, ERA_START
+from ui_theme import apply_theme
 
 st.set_page_config(page_title="NSE Valuation Timing Dashboard", layout="wide",
                    page_icon="📊")
+apply_theme()
 
 SOURCE_NOTE = ("Valuation: NSE Indices via Downstox free CSV (monthly PE/PB/yield). "
                "Like-for-like stats use consolidated-earnings era only (Apr-2021 onward); "
