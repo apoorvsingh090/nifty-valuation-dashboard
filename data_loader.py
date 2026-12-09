@@ -18,8 +18,12 @@ def load_pe(slug):
     path = os.path.join(PE_DIR, f"{slug}.csv")
     if not os.path.exists(path):
         return None
-    df = pd.read_csv(path, comment="#")
-    df["Month"] = pd.to_datetime(df["Month"])
+    try:
+        df = pd.read_csv(path, comment="#")
+        df["Month"] = pd.to_datetime(df["Month"])
+    except Exception as exc:  # one corrupt cache file must not kill the app
+        log.warning("PE cache unreadable for %s (%s): %s", slug, path, exc)
+        return None
     df = df.sort_values("Month").set_index("Month").asfreq("MS")
     # NSE sometimes publishes 0 for missing -> treat as NaN
     for c in ["PE", "PB", "DividendYield"]:

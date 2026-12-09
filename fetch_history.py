@@ -1,5 +1,6 @@
 """Fetch NSE index PE/PB/DividendYield history from Downstox (NSE source) into data/pe/."""
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
@@ -13,13 +14,29 @@ MAX_WORKERS = 8
 # Single source of truth: the index list lives in registry.py.
 SLUGS = list(INDICES)
 
+# requests.Session is not documented thread-safe for concurrent use;
+# give each worker thread its own keep-alive session.
+_local = threading.local()
 
-def _fetch_one(session, slug, outdir):
+
+def _session():
+    s = getattr(_local, "session", None)
+    if s is None:
+        s = requests.Session()
+        s.headers.update({"User-Agent": "Mozilla/5.0"})
+        _local.session = s
+    return s
+
+
+def _fetch_one(slug, outdir):
     try:
-        r = session.get(BASE.format(slug=slug), timeout=30)
+        r = _session().get(BASE.format(slug=slug), timeout=30)
         if r.status_code == 200 and b"Month,PE" in r.content[:500]:
-            with open(os.path.join(outdir, f"{slug}.csv"), "wb") as f:
+            final = os.path.join(outdir, f"{slug}.csv")
+            tmp = final + ".tmp"
+            with open(tmp, "wb") as f:
                 f.write(r.content)
+            os.replace(tmp, final)  # atomic: a crash never corrupts the cache
             print(f"OK {slug} ({len(r.content)} bytes)")
             return slug, True
         print(f"FAIL {slug}: {r.status_code}")
@@ -32,14 +49,12 @@ def _fetch_one(session, slug, outdir):
 def fetch_all(outdir=OUTDIR):
     os.makedirs(outdir, exist_ok=True)
     ok, fail = [], []
-    with requests.Session() as session:
-        session.headers.update({"User-Agent": "Mozilla/5.0"})
-        # Downloads are independent HTTP round-trips; 20 of them serially was
-        # tens of seconds of pure latency. Keep-alive + a small pool fixes it.
-        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-            results = pool.map(lambda s: _fetch_one(session, s, outdir), SLUGS)
-            for slug, success in results:
-                (ok if success else fail).append(slug)
+    # Downloads are independent HTTP round-trips; 20 of them serially was
+    # tens of seconds of pure latency. Keep-alive + a small pool fixes it.
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        results = pool.map(lambda s: _fetch_one(s, outdir), SLUGS)
+        for slug, success in results:
+            (ok if success else fail).append(slug)
     print(f"Done: {len(ok)} ok, {len(fail)} failed: {fail}")
     return ok, fail
 
