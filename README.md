@@ -1,12 +1,29 @@
-# NSE Index Valuation — can P/E or P/B time entries?
+<p align="center">
+  <a href="https://github.com/apoorvsingh090/nifty-valuation-dashboard/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/apoorvsingh090/nifty-valuation-dashboard/ci.yml?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT"></a>
+  <a href="https://nifty-valuation-dashboard-ukginbjcfbe7kh8szddxhi.streamlit.app/"><img src="https://img.shields.io/badge/live-Streamlit-ff4b4b" alt="Live on Streamlit"></a>
+</p>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/apoorvsingh090/nifty-valuation-dashboard/ci.yml?branch=main)](https://github.com/apoorvsingh090/nifty-valuation-dashboard/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+# NSE Index Valuation — can P/E or P/B actually time entries?
 
-Streamlit dashboard, live on Streamlit Community Cloud. Covers 20 prominent NSE indices.
+> **Most PE-timing charts lie by mixing methodologies. This one starts in April 2021.**
+> For 20 NSE indices: is P/E a sizing tool, context-only, or avoid-for-timing —
+> graded on era-correct statistics and tested against forward returns.
 
-For each index it tells you whether **P/E / P/B is a sizing tool, context-only, or avoid-for-timing**,
-charts current ratios vs history, and (where long price history exists) tests starting-valuation → forward returns.
+> **Live demo: https://nifty-valuation-dashboard-ukginbjcfbe7kh8szddxhi.streamlit.app**
+> *(Streamlit Community Cloud; sleeps when idle. Educational — not investment advice.)*
+
+| Typical valuation dashboard | This one |
+|---|---|
+| Percentiles over mixed standalone+consolidated history | **Consolidated era only (Apr-2021 onward)** — NSE's 31-Mar-2021 break (Nifty 50: 40.43 → 33.20 overnight) is marked, not averaged away |
+| "PE is cheap!" with no outcome test | Forward-return analysis: corr(PE→fwd 12m/36m), bucket medians, tilt-vs-buy-hold backtest |
+| One verdict fits all indices | Per-index grading: **Good sizing tool / Fair / Context only / Avoid for timing** (earnings-distorted ratios get flagged, not traded) |
+| Entry/exit signals from valuation alone | Explicitly *sizing-first*: binary entry/exit is almost never recommended on valuation alone |
+
+## What you'll see when you open it
+
+- **Overview table** — every index's current PE/PB vs its own era percentiles, signal bands (Cheap → Extreme), and sizing verdicts; CSV export included
+- **Per-index detail** — ratio history with the 2021 break line, forward-return buckets, and the tilt backtest where long price history exists
 
 ## Data
 
